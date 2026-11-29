@@ -7,7 +7,8 @@
 | 檔案 | 用途 |
 | --- | --- |
 | `index.html` | 主程式，單一檔案。直接用 Chrome／Edge 開，或放到 GitHub Pages |
-| `hotkey-extension/` | Chrome／Edge 擴充功能，讓你在遊戲中按 `Ctrl+Shift+9` 也能剪 |
+| `hotkey-extension/` | Chrome／Edge 擴充功能，讓你在遊戲中按 `Ctrl+Shift+2` 就能剪 |
+| `hypeclip-2key.ahk` | 選用的 AutoHotkey 小工具，讓你在遊戲中只按 `2` 就能剪 |
 
 ## 放到 GitHub Pages
 
@@ -22,7 +23,7 @@
 1. 用電腦版 Chrome 或 Edge 開網頁，按「開始回溯錄影」。
 2. 選「整個畫面」，並勾選「同時分享系統音訊」（不勾就沒有遊戲聲音）。
 3. 回到遊戲照常玩，網頁分頁要一直開著（視窗縮小沒關係）。
-4. 打出神操作就按 `Ctrl+Shift+9`（要裝擴充）或回網頁按「剪下高燃！」／`F9`。
+4. 打出神操作就在遊戲裡按 `Ctrl+Shift+2`（要裝擴充），裝了小工具就只要按 `2`，不用切回網頁。網頁本身是目前視窗時，按 `2` 也能剪（可以在設定裡換成別的鍵）。
 5. 「再錄」期間又按一次，同一段會延長，不會拆成兩段。
 
 想先確認能不能用：網址後面加 `#demo`（例如 `.../hypeclip/#demo`），會用一個測試畫面代替螢幕，不用分享畫面。
@@ -33,11 +34,23 @@
 
 1. 網址列輸入 `chrome://extensions`（Edge：`edge://extensions`），打開「開發人員模式」。
 2. 按「載入未封裝項目」，選 `hotkey-extension` 資料夾。
-3. 到 `chrome://extensions/shortcuts`，確認「剪下高燃片段」是 `Ctrl+Shift+9`，範圍選「全域」。要換按鍵也在這裡改。
+3. 到 `chrome://extensions/shortcuts`，確認「剪下高燃片段」是 `Ctrl+Shift+2`，範圍選「全域」。以前裝過舊版（`Ctrl+Shift+9`）的話，在這裡改成 `Ctrl+Shift+2`。
 4. 若是直接開本機 HTML 檔，要在擴充功能「詳細資料」打開「允許存取檔案網址」。
 5. 重新整理網頁，右上角「快捷鍵擴充」變綠燈就完成。按快捷鍵時，擴充圖示會閃 `OK`（剪到了）、`OFF`（網頁還沒開始錄）或 `?`（找不到網頁）。
 
 擴充預設只在 `github.io`、`netlify.app`、`web.app`、`firebaseapp.com`、`localhost` 和本機檔案上作用；放在別的網域，要把網域加進 `manifest.json` 的 `content_scripts.matches`。
+
+## 遊戲中只按 2（選用，AutoHotkey 小工具）
+
+Chrome 規定擴充功能的快捷鍵一定要含 `Ctrl` 或 `Alt`，所以「只按 2」要靠 `hypeclip-2key.ahk`：你按鍵盤上排的 `2`，它就送出 `Ctrl+Shift+2` 給擴充功能，遊戲本身照樣收到 `2`。
+
+1. 先裝好上面的擴充功能（快捷鍵 `Ctrl+Shift+2`、範圍「全域」）。
+2. 安裝免費的 [AutoHotkey v2](https://www.autohotkey.com/)。
+3. 雙擊 `hypeclip-2key.ahk`，工作列右下角出現綠色 H 圖示就是在執行。
+4. 預設只在第五人格電腦版（`dwrg.exe`）和 Minecraft（`javaw.exe`、`Minecraft.Windows.exe`）的視窗裡有效，在聊天軟體打字按 2 不會剪。要加別的遊戲，用記事本打開檔案照說明加一行。
+5. 想開機自動執行：`Win+R` 輸入 `shell:startup`，把這個檔案的捷徑放進去。
+
+注意：在遊戲裡每按一次 2 都會剪一段；有反作弊的遊戲可能擋這類小工具，那時就直接按 `Ctrl+Shift+2`。
 
 ## 設定說明
 

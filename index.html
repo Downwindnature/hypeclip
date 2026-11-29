@@ -136,6 +136,9 @@ input[type=range]{width:100%;height:28px;accent-color:var(--fire);margin:0}
 .btn-s:disabled{opacity:.4;cursor:not-allowed}
 .btn-s.ghost{background:transparent}
 .btn-s.danger:hover:not(:disabled){border-color:var(--err);color:var(--err)}
+.keybind{display:inline-flex;align-items:center;gap:10px;font-weight:500;color:var(--mute)}
+.keybind kbd{min-width:28px;text-align:center;font-size:14px;color:var(--ink)}
+.keybind.wait{border-color:var(--fire);color:var(--ink);animation:pulse 1s infinite}
 
 .clips{margin-top:28px}
 .clips-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -231,7 +234,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
       <div class="controls">
         <button class="btn-clip" id="btnClip" type="button" disabled>
           <span class="clip-main">剪下高燃！</span>
-          <span class="clip-keys">本頁按 <kbd>F9</kbd>・遊戲中按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd></span>
+          <span class="clip-keys">本頁按 <kbd class="key-now">2</kbd>・遊戲中按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd>，裝了「只按 2」小工具就直接按 <kbd>2</kbd></span>
         </button>
         <button class="btn-stop" id="btnStop" type="button" hidden>停止</button>
       </div>
@@ -254,6 +257,11 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
       <h2>設定</h2>
       <div id="segs"></div>
       <div id="toggles"></div>
+      <div class="field">
+        <div class="field-head">本頁剪輯按鍵</div>
+        <button class="btn-s keybind" id="keyBind" type="button" aria-describedby="keyNote"><kbd class="key-now">2</kbd><span>點這裡再按新按鍵</span></button>
+        <p class="note" id="keyNote">只在這個網頁是目前視窗時有效。遊戲中請用下方說明的擴充功能和小工具。</p>
+      </div>
       <div class="field">
         <div class="field-head">自動存到資料夾</div>
         <div class="dir" id="dirBox"></div>
@@ -283,21 +291,33 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
         <li>用電腦版 <b>Chrome</b> 或 <b>Edge</b> 開這個網頁。</li>
         <li>按「開始回溯錄影」，選<b>整個畫面</b>，勾選<b>同時分享系統音訊</b>（不勾就沒有遊戲聲音）。</li>
         <li>回到遊戲照常玩。這個分頁要一直開著，視窗縮小沒關係。</li>
-        <li>打出神操作就按快捷鍵（或回來按「剪下高燃！」），會存下<b>往前 N 秒＋往後 M 秒</b>的 MP4，加上按下那一瞬間的截圖。</li>
+        <li>打出神操作就在遊戲裡按快捷鍵，不用切回這個網頁。會存下<b>往前 N 秒＋往後 M 秒</b>的 MP4，加上按下那一瞬間的截圖。</li>
         <li>按下後的「再錄」期間又按一次，同一段會再延長，不會拆成兩段。</li>
       </ol>
     </details>
     <details id="ext">
-      <summary>遊戲中也能按快捷鍵（安裝擴充功能）</summary>
+      <summary>第 1 步：遊戲中按 Ctrl+Shift+2 就剪（安裝擴充功能）</summary>
       <p>網頁在你玩遊戲時收不到鍵盤，所以要裝附帶的小擴充功能 <code>hotkey-extension</code>，由它把全域快捷鍵轉給這個網頁。</p>
       <ol>
         <li>網址列輸入 <code>chrome://extensions</code>（Edge 是 <code>edge://extensions</code>），打開<b>開發人員模式</b>。</li>
         <li>按<b>載入未封裝項目</b>，選 <code>hotkey-extension</code> 資料夾。</li>
-        <li>到 <code>chrome://extensions/shortcuts</code>，確認「剪下高燃片段」是 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd>，旁邊的範圍選<b>全域</b>。想換成別的按鍵也在這裡改。</li>
+        <li>到 <code>chrome://extensions/shortcuts</code>，確認「剪下高燃片段」是 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd>，旁邊的範圍選<b>全域</b>。以前裝過舊版（Ctrl+Shift+9）的話，在這裡改成 Ctrl+Shift+2。</li>
         <li>如果你是直接開電腦裡的 HTML 檔，要在擴充功能的「詳細資料」打開<b>允許存取檔案網址</b>。</li>
         <li>重新整理這個網頁，右上角的「快捷鍵擴充」變成綠燈就完成了。按下快捷鍵時，擴充圖示會短暫顯示 OK（有剪到）或 OFF（網頁還沒開始錄）。</li>
       </ol>
-      <p class="note">擴充預設只在 github.io、netlify.app、web.app、firebaseapp.com、localhost 和本機檔案上作用；放在別的網域，要把網域加進 <code>manifest.json</code> 的 <code>matches</code>。</p>
+      <p class="note">Chrome 規定擴充功能的快捷鍵一定要含 Ctrl 或 Alt，所以只按 2 要靠第 2 步的小工具。擴充預設只在 github.io、netlify.app、web.app、firebaseapp.com、localhost 和本機檔案上作用；放在別的網域，要把網域加進 <code>manifest.json</code> 的 <code>matches</code>。</p>
+    </details>
+    <details id="key2">
+      <summary>第 2 步（選用）：遊戲中只按 2 就剪（AutoHotkey 小工具）</summary>
+      <p>小工具 <code>hypeclip-2key.ahk</code> 會在你按鍵盤上排的 <kbd>2</kbd> 時，幫你送出 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd> 給擴充功能。遊戲本身照樣收到 2。</p>
+      <ol>
+        <li>先完成第 1 步，小工具是透過擴充功能把按鍵轉給網頁的。</li>
+        <li>安裝免費的 <b>AutoHotkey v2</b>（<a href="https://www.autohotkey.com/" rel="noopener">autohotkey.com</a>）。</li>
+        <li>雙擊 <code>hypeclip-2key.ahk</code>。右下角工作列出現綠色 H 圖示，就是在執行了。</li>
+        <li>預設只在<b>第五人格電腦版、Minecraft</b> 的視窗裡有效，在聊天軟體打字按 2 不會剪。要加別的遊戲，用記事本打開檔案，照裡面的說明加一行。</li>
+        <li>想開機自動執行：按 <kbd>Win</kbd>+<kbd>R</kbd> 輸入 <code>shell:startup</code>，把這個檔案的捷徑放進去。</li>
+      </ol>
+      <p class="note">在遊戲裡每按一次 2 都會剪一段，如果遊戲裡 2 有別的用途，那個動作也會順便剪。有反作弊的遊戲可能會擋這類小工具，那時就直接按 Ctrl+Shift+2。</p>
     </details>
     <details>
       <summary>常見問題</summary>
@@ -306,6 +326,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
         <dt>沒有聲音？</dt><dd>分享時要選「整個畫面」並勾選「同時分享系統音訊」。只分享單一視窗時，有些版本的 Chrome 不提供聲音。</dd>
         <dt>遊戲變卡？</dt><dd>把解析度改 720p、幀率改 30、畫質改標準。「編碼」顯示「軟體」代表沒用到顯卡，會比較吃 CPU。</dd>
         <dt>自動偵測亂剪，或都不剪？</dt><dd>調整靈敏度。它看的是「聲音突然比平常大很多」，像你大叫、爆炸、團戰；聲音條上的白線就是觸發門檻。</dd>
+        <dt>在遊戲裡按 2 沒反應？</dt><dd>依序檢查：這個網頁是不是「回溯錄影中」、右上角「快捷鍵擴充」是不是綠燈、工作列有沒有 AutoHotkey 的 H 圖示、遊戲的程式名稱有沒有在小工具的清單裡。先試按 Ctrl+Shift+2，有反應就代表問題在小工具。</dd>
         <dt>手機遊戲可以嗎？</dt><dd>網頁沒辦法錄手機畫面。手機請用系統內建的螢幕錄影，或把手機畫面投到電腦上再用這個錄。</dd>
       </dl>
     </details>
@@ -348,13 +369,14 @@ const TOGGLES = [
   { key: 'mic', label: '錄麥克風', desc: '把你的聲音也錄進去，建議戴耳機。', live: false },
   { key: 'beep', label: '提示音', desc: '剪下時「嗶」一聲，玩遊戲時也知道有剪到。', live: true },
 ];
-const DEF = { pre: 30, post: 5, res: '1080', fps: 60, q: 'high', mic: false, auto: false, beep: true, sens: 5 };
+const DEF = { pre: 30, post: 5, res: '1080', fps: 60, q: 'high', mic: false, auto: false, beep: true, sens: 5, key: 'Digit2' };
 const cfg = Object.assign({}, DEF);
 try {
   const saved = JSON.parse(localStorage.getItem('hypeclip:v1') || '{}') || {};
   for (const s of SEGS) if (s.opts.some((o) => o[0] === saved[s.key])) cfg[s.key] = saved[s.key];
   for (const t of TOGGLES) if (typeof saved[t.key] === 'boolean') cfg[t.key] = saved[t.key];
   if (Number.isInteger(saved.sens) && saved.sens >= 1 && saved.sens <= 10) cfg.sens = saved.sens;
+  if (typeof saved.key === 'string' && /^[A-Za-z0-9]{1,24}$/.test(saved.key)) cfg.key = saved.key;
 } catch (e) { /* 沒有 localStorage 也能用 */ }
 function saveCfg() { try { localStorage.setItem('hypeclip:v1', JSON.stringify(cfg)); } catch (e) {} }
 
@@ -1156,7 +1178,7 @@ function meterLoop() {
   fill.classList.toggle('hot', cfg.auto && M.level > M.thr);
 }
 
-const srcName = { auto: '自動', hotkey: '快捷鍵', key: 'F9', btn: '手動' };
+const srcName = { auto: '自動', hotkey: '快捷鍵', key: '按鍵', btn: '手動' };
 function cardHTML(c) {
   const s = c.srcs[0];
   return `<button class="thumb" type="button" data-act="play" aria-label="播放片段 #${c.id}">${c.thumbUrl ? `<img src="${c.thumbUrl}" alt="">` : '<span class="ph"></span>'}<span class="src${s === 'auto' ? ' auto' : ''}">${srcName[s] || '手動'}</span><span class="dur">${fmtDur(c.dur)}</span><span class="playic" aria-hidden="true"></span></button>`
@@ -1238,8 +1260,40 @@ $('#btnClear').addEventListener('click', () => {
 $('#btnStart').addEventListener('click', start);
 $('#btnStop').addEventListener('click', () => stop('user'));
 $('#btnClip').addEventListener('click', () => triggerClip('btn'));
+/* 本頁剪輯按鍵（用 KeyboardEvent.code，不受中文輸入法影響） */
+function keyName(code) {
+  if (/^Digit\d$/.test(code)) return code.slice(5);
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+  if (/^Numpad\d$/.test(code)) return '數字鍵盤' + code.slice(6);
+  if (/^F\d{1,2}$/.test(code)) return code;
+  const map = { Space: '空白鍵', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/' };
+  return map[code] || code;
+}
+const NOT_BINDABLE = ['ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'Tab', 'Enter', 'CapsLock', 'ContextMenu'];
+let binding = false, boundAt = 0;
+const keyBtn = $('#keyBind');
+function renderKey() {
+  for (const k of document.querySelectorAll('.key-now')) k.textContent = keyName(cfg.key);
+  keyBtn.classList.toggle('wait', binding);
+  keyBtn.querySelector('span').textContent = binding ? '請按新的按鍵（Esc 取消）' : '點這裡再按新按鍵';
+}
+keyBtn.addEventListener('click', () => { if (performance.now() - boundAt < 400) return; binding = true; renderKey(); }); // 設成空白鍵時，放開按鍵不會又進入設定
+keyBtn.addEventListener('blur', () => { if (binding) { binding = false; renderKey(); } });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'F9' && !e.repeat) { e.preventDefault(); triggerClip('key'); }
+  if (binding) {
+    e.preventDefault();
+    if (e.code === 'Escape') { binding = false; renderKey(); return; }
+    if (!e.code || NOT_BINDABLE.includes(e.code)) return;
+    cfg.key = e.code; saveCfg();
+    binding = false; boundAt = performance.now(); renderKey();
+    toast(`本頁剪輯按鍵改成「${keyName(e.code)}」`, 'ok');
+    return;
+  }
+  if (e.code !== cfg.key || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+  const t = e.target;
+  if (t && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['radio', 'checkbox', 'range', 'button'].includes(t.type)))) return;
+  e.preventDefault();
+  triggerClip('key');
 });
 window.addEventListener('beforeunload', (e) => {
   if (clips.some((c) => !c.savedVideo)) { e.preventDefault(); e.returnValue = ''; }
@@ -1298,6 +1352,7 @@ if (DEMO) window.__hc = { R, M, cfg, clips, dir, triggerClip, queueSave, renderD
 render();
 renderClips();
 renderExt();
+renderKey();
 loadDir();
 meterLoop();
 })();
