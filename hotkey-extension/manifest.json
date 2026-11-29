@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "高燃截取・遊戲中快捷鍵",
+  "version": "1.0.0",
+  "description": "在遊戲中按 Ctrl+Shift+9，讓「高燃截取」網頁剪下剛剛的精彩片段。",
+  "minimum_chrome_version": "110",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "action": {
+    "default_title": "高燃截取：剪下高燃片段（Ctrl+Shift+9）",
+    "default_icon": { "16": "icon16.png", "48": "icon48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "commands": {
+    "clip": {
+      "suggested_key": { "default": "Ctrl+Shift+9" },
+      "description": "剪下高燃片段",
+      "global": true
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.github.io/*",
+        "https://*.netlify.app/*",
+        "https://*.web.app/*",
+        "https://*.firebaseapp.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*",
+        "file:///*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
