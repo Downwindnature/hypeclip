@@ -51,6 +51,10 @@ h1{font:700 34px/1.1 var(--disp);margin:0;text-wrap:balance}
 .step p{margin:10px 0 0}
 .why{color:var(--mute);font-size:14px;margin-top:12px!important;padding-top:10px;border-top:1px dashed var(--line)}
 .warn{color:#ffd9a8}
+.tip{margin-top:14px;padding:12px 16px;border-radius:12px;background:rgba(255,155,61,.08);border:1px solid rgba(255,155,61,.35)}
+.tip>b{display:block;margin-bottom:4px}
+.tip p{margin:0 0 6px;color:var(--mute);font-size:15px}
+.tip ul{margin:0;padding-left:1.3em;display:grid;gap:4px;font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .copy{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 14px var(--body);cursor:pointer}
 .copy:hover{border-color:var(--fire2)}
@@ -149,8 +153,18 @@ h1{font:700 34px/1.1 var(--disp);margin:0;text-wrap:balance}
       <h2>安裝 AutoHotkey v2</h2>
       <ol>
         <li>按上面的「下載 AutoHotkey v2」，或用這個連結：<a href="https://www.autohotkey.com/download/ahk-v2.exe">autohotkey.com/download/ahk-v2.exe</a>。</li>
-        <li>執行下載的 <code>ahk-v2.exe</code>，照預設選項安裝就好。</li>
+        <li>執行下載的安裝檔（檔名像 <code>AutoHotkey_2.0.xx_setup.exe</code>），照預設選項安裝就好。</li>
       </ol>
+      <div class="tip">
+        <b>瀏覽器說「不常下載」「請確定您信任」？</b>
+        <p>這是瀏覽器對比較少人下載的程式跳的安全提醒，從 autohotkey.com 官方網站下載的檔案沒問題。</p>
+        <ul>
+          <li><b>Edge</b>：在下載清單那一項按「⋯」→「保留」→ 跳出的視窗按「顯示更多」→「仍要保留」。</li>
+          <li><b>Chrome</b>：在下載清單那一項按「保留」（有再問就按「仍要保留」）。</li>
+          <li>開啟時如果 Windows 跳出藍色的「Windows 已保護您的電腦」：按「其他資訊」→「仍要執行」。</li>
+          <li>問「要允許此 App 變更你的裝置嗎？」按「是」。</li>
+        </ul>
+      </div>
       <p class="why">AutoHotkey 是免費軟體，小工具要靠它執行。</p>
     </li>
 
