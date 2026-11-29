@@ -220,7 +220,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
         <video id="preview" muted playsinline autoplay></video>
         <div class="idle" id="idle">
           <button class="btn-start" id="btnStart" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="currentColor"/></svg><span id="btnStartLabel">開始回溯錄影</span></button>
-          <p>按下後選「整個畫面」，並勾選「同時分享系統音訊」，才錄得到遊戲聲音。</p>
+          <p>按下後選「整個畫面」（雙螢幕要選有遊戲的那個螢幕），並勾選「同時分享系統音訊」，才錄得到遊戲聲音。</p>
         </div>
         <div class="rec" id="rec" hidden><i></i>回溯錄影中</div>
         <div class="flash" id="flash"></div>
@@ -289,7 +289,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
       <summary>怎麼用</summary>
       <ol>
         <li>用電腦版 <b>Chrome</b> 或 <b>Edge</b> 開這個網頁。</li>
-        <li>按「開始回溯錄影」，選<b>整個畫面</b>，勾選<b>同時分享系統音訊</b>（不勾就沒有遊戲聲音）。</li>
+        <li>按「開始回溯錄影」，選<b>整個畫面</b>，勾選<b>同時分享系統音訊</b>（不勾就沒有遊戲聲音）。雙螢幕要選<b>有遊戲的那個螢幕</b>，網頁上的預覽就是會錄到的畫面。</li>
         <li>回到遊戲照常玩。這個分頁要一直開著，視窗縮小沒關係。</li>
         <li>打出神操作就在遊戲裡按快捷鍵，不用切回這個網頁。會存下<b>往前 N 秒＋往後 M 秒</b>的 MP4，加上按下那一瞬間的截圖。</li>
         <li>按下後的「再錄」期間又按一次，同一段會再延長，不會拆成兩段。</li>
@@ -301,7 +301,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
       <ol>
         <li>網址列輸入 <code>chrome://extensions</code>（Edge 是 <code>edge://extensions</code>），打開<b>開發人員模式</b>。</li>
         <li>按<b>載入未封裝項目</b>，選 <code>hotkey-extension</code> 資料夾。</li>
-        <li>到 <code>chrome://extensions/shortcuts</code>，確認「剪下高燃片段」是 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd>，旁邊的範圍選<b>全域</b>。以前裝過舊版（Ctrl+Shift+9）的話，在這裡改成 Ctrl+Shift+2。</li>
+        <li>到 <code>chrome://extensions/shortcuts</code>，確認「剪下高燃片段」是 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd>，旁邊的範圍選<b>通用</b>（英文介面叫 Global）。以前裝過舊版（Ctrl+Shift+9）的話，在這裡改成 Ctrl+Shift+2。</li>
         <li>如果你是直接開電腦裡的 HTML 檔，要在擴充功能的「詳細資料」打開<b>允許存取檔案網址</b>。</li>
         <li>重新整理這個網頁，右上角的「快捷鍵擴充」變成綠燈就完成了。按下快捷鍵時，擴充圖示會短暫顯示 OK（有剪到）或 OFF（網頁還沒開始錄）。</li>
       </ol>
@@ -313,9 +313,10 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
       <ol>
         <li>先完成第 1 步，小工具是透過擴充功能把按鍵轉給網頁的。</li>
         <li>安裝免費的 <b>AutoHotkey v2</b>（<a href="https://www.autohotkey.com/" rel="noopener">autohotkey.com</a>）。</li>
-        <li>雙擊 <code>hypeclip-2key.ahk</code>。右下角工作列出現綠色 H 圖示，就是在執行了。</li>
+        <li>雙擊 <code>hypeclip-2key.ahk</code>，跳出「要允許此 App 變更你的裝置嗎？」時按<b>是</b>（遊戲常用系統管理員權限執行，小工具也要同樣權限才收得到按鍵）。右下角工作列出現綠色 H 圖示，就是在執行了。</li>
         <li>預設只在<b>第五人格電腦版</b>的視窗裡有效，在聊天軟體打字按 2 不會剪。要加別的遊戲，用記事本打開檔案，照裡面的說明加一行。Minecraft 的 2 是切換快捷欄第 2 格，所以預設關著，檔案裡拿掉兩個分號就能打開。</li>
-        <li>想開機自動執行：按 <kbd>Win</kbd>+<kbd>R</kbd> 輸入 <code>shell:startup</code>，把這個檔案的捷徑放進去。</li>
+        <li>滑鼠移到 H 圖示上，會顯示最近一次在哪個程式按了 2、有沒有送出剪片，排查時很好用。</li>
+        <li>想開機自動執行：按 <kbd>Win</kbd>+<kbd>R</kbd> 輸入 <code>shell:startup</code>，把這個檔案的捷徑放進去（每次開機會問一次權限）。</li>
       </ol>
       <p class="note">在遊戲裡每按一次 2 都會剪一段，如果遊戲裡 2 有別的用途，那個動作也會順便剪。有反作弊的遊戲可能會擋這類小工具，那時就直接按 Ctrl+Shift+2。</p>
     </details>
@@ -326,7 +327,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
         <dt>沒有聲音？</dt><dd>分享時要選「整個畫面」並勾選「同時分享系統音訊」。只分享單一視窗時，有些版本的 Chrome 不提供聲音。</dd>
         <dt>遊戲變卡？</dt><dd>把解析度改 720p、幀率改 30、畫質改標準。「編碼」顯示「軟體」代表沒用到顯卡，會比較吃 CPU。</dd>
         <dt>自動偵測亂剪，或都不剪？</dt><dd>調整靈敏度。它看的是「聲音突然比平常大很多」，像你大叫、爆炸、團戰；聲音條上的白線就是觸發門檻。</dd>
-        <dt>在遊戲裡按 2 沒反應？</dt><dd>依序檢查：這個網頁是不是「回溯錄影中」、右上角「快捷鍵擴充」是不是綠燈、工作列有沒有 AutoHotkey 的 H 圖示、遊戲的程式名稱有沒有在小工具的清單裡。先試按 Ctrl+Shift+2，有反應就代表問題在小工具。</dd>
+        <dt>在遊戲裡按 2 沒反應？</dt><dd>先在遊戲裡直接按 Ctrl+Shift+2。<b>有剪到</b>：問題在小工具，確認它是用系統管理員權限執行（滑鼠移到 H 圖示上會顯示），以及 H 圖示上顯示的程式名稱有在小工具的清單裡。<b>也沒剪到</b>：確認這個網頁是「回溯錄影中」、右上角「快捷鍵擴充」是綠燈，以及 chrome://extensions/shortcuts 的範圍是「通用」。雙螢幕不影響快捷鍵。</dd>
         <dt>手機遊戲可以嗎？</dt><dd>網頁沒辦法錄手機畫面。手機請用系統內建的螢幕錄影，或把手機畫面投到電腦上再用這個錄。</dd>
       </dl>
     </details>
