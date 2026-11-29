@@ -2,6 +2,12 @@
 
 背景一直錄影，但只留最近 N 秒在記憶體裡；精彩瞬間按一下，就把「往前 N 秒＋往後 M 秒」存成 MP4（想要的話，也能另外存按下那一瞬間的 PNG 截圖）。原理和 NVIDIA 即時重播、OBS 重播緩衝區一樣，只是全部在網頁裡完成，不用安裝程式。
 
+## 給朋友用
+
+- 安裝教學：https://downwindnature.github.io/hypeclip/guide.html
+- 網站：https://downwindnature.github.io/hypeclip/
+- 工具包（擴充功能＋小工具）：https://downwindnature.github.io/hypeclip/hypeclip-tools.zip
+
 ## 檔案
 
 | 檔案 | 用途 |
@@ -9,6 +15,8 @@
 | `index.html` | 主程式，單一檔案。直接用 Chrome／Edge 開，或放到 GitHub Pages |
 | `hotkey-extension/` | Chrome／Edge 擴充功能，讓你在遊戲中按 `Ctrl+2` 就能剪 |
 | `hypeclip-2key.ahk` | 選用的 AutoHotkey 小工具，讓你在遊戲中只按 `2` 就能剪 |
+| `guide.html` | 給第一次用的人看的安裝教學頁 |
+| `hypeclip-tools.zip` | 給朋友下載的工具包（`hotkey-extension` 和 `hypeclip-2key.ahk`），內容改了要重新打包 |
 
 ## 放到 GitHub Pages
 

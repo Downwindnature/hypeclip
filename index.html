@@ -42,6 +42,9 @@ h1{font:700 30px/1.05 var(--disp);margin:0;letter-spacing:.02em}
 .chip.on i{background:var(--fire);box-shadow:0 0 0 4px rgba(255,90,46,.18);animation:pulse 1.4s infinite}
 .chip.ok{color:var(--ink)}
 .chip.ok i{background:var(--ok)}
+.chip.guide{color:var(--ink);border-color:rgba(255,155,61,.55)}
+.chip.guide:hover{border-color:var(--fire2)}
+.help a{color:var(--fire2)}
 .banner{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.45);color:#ffdede;padding:12px 16px;border-radius:12px;margin-bottom:16px}
 
 .main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -209,6 +212,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
     <div class="chips">
       <span class="chip" id="chipState"><i></i><b>待機中</b></span>
       <a class="chip" id="chipExt" href="#ext"><i></i><b>快捷鍵擴充：未安裝</b></a>
+      <a class="chip guide" href="guide.html"><b>第一次用？安裝教學</b></a>
     </div>
   </header>
 
@@ -287,6 +291,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
   <section class="help">
     <details open>
       <summary>怎麼用</summary>
+      <p>第一次用，或要教朋友安裝：請看<a href="guide.html">安裝教學</a>，工具包和 AutoHotkey 的下載連結都在那裡。</p>
       <ol>
         <li>用電腦版 <b>Chrome</b> 或 <b>Edge</b> 開這個網頁。</li>
         <li>按「開始回溯錄影」，選<b>整個畫面</b>，勾選<b>同時分享系統音訊</b>（不勾就沒有遊戲聲音）。雙螢幕要選<b>有遊戲的那個螢幕</b>，網頁上的預覽就是會錄到的畫面。</li>

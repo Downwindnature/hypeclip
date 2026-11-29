@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高燃截取｜安裝教學</title>
+<meta name="description" content="第一次用高燃截取：下載工具包、裝擴充功能、設定快捷鍵、執行小工具，之後在遊戲裡按 2 就能剪下精彩片段。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='.35' y2='0'%3E%3Cstop offset='0' stop-color='%23ff3d1f'/%3E%3Cstop offset='1' stop-color='%23ffb347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%231d1a22'/%3E%3Cpath d='M34 8c2 9-3 13-7 18-3 4-4 8-3 12-3-2-5-5-5-9-5 5-7 11-6 17 1 8 8 13 19 13s19-6 19-16c0-8-5-13-8-18-1 4-3 7-6 8 2-9-1-18-3-25z' fill='url(%23g)'/%3E%3Cpath d='M33 33c1 5-2 7-3 10-1 4 1 8 5 8s7-3 6-8c-1-3-3-5-4-8-1 2-2 3-3 3 0-2 0-3-1-5z' fill='%23fff3e2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/*
+  VOICE   給朋友的安裝說明：一步一步、口語、不嚇人
+  IDEA    像遊戲的「新手教學關卡」：每一關一個任務，完成就往下
+  PICTURE 大號關卡編號＋每一關要按的按鈕就放在關卡裡；第 3 關畫出設定好的樣子
+  COLOUR  沿用主站：暗色底、火焰橘紅唯一重點色
+  TYPE    Chakra Petch（關卡數字）＋ Noto Sans TC
+*/
+:root{color-scheme:dark;--bg:#111014;--panel:#1a181f;--panel2:#232029;--line:#302c37;--ink:#f5f1eb;--mute:#a8a2ae;--dim:#7d7783;--fire:#ff5a2e;--fire2:#ff9b3d;--ok:#3fd08f;--disp:'Chakra Petch','Noto Sans TC','Microsoft JhengHei',sans-serif;--body:'Noto Sans TC','Microsoft JhengHei','PingFang TC',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--body);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 420px at 80% -10%,rgba(255,90,46,.14),transparent 62%)}
+.wrap{max-width:860px;margin:0 auto;padding:24px max(4vw,16px) 56px}
+a{color:var(--fire2)}
+:focus-visible{outline:2px solid var(--fire2);outline-offset:2px}
+kbd{font:600 13px/1 var(--disp);padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-bottom-width:2px;white-space:nowrap}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--panel2);padding:2px 7px;border-radius:6px;overflow-wrap:anywhere}
+
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.logo{width:52px;height:52px;flex:none;filter:drop-shadow(0 6px 18px rgba(255,90,46,.4))}
+h1{font:700 34px/1.1 var(--disp);margin:0;text-wrap:balance}
+.lead{margin:6px 0 0;color:var(--mute)}
+
+.need{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:18px}
+.need>b{display:block;margin-bottom:6px}
+.need ul{margin:0;padding-left:1.3em;color:var(--mute)}
+
+.quick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;text-decoration:none;cursor:pointer;font-size:15px}
+.btn:hover{border-color:var(--fire2)}
+.btn.main{border:0;background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;box-shadow:0 10px 26px -12px var(--fire)}
+.btn svg{width:18px;height:18px;flex:none}
+
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:step}
+.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px 20px 88px;counter-increment:step}
+.step::before{content:counter(step);position:absolute;left:20px;top:18px;width:50px;height:50px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--fire),var(--fire2));color:#fff;font:700 26px/1 var(--disp);box-shadow:0 8px 20px -10px var(--fire)}
+.step h2{font:700 21px/1.3 var(--body);margin:2px 0 10px}
+.step ol,.step ul{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.step p{margin:10px 0 0}
+.why{color:var(--mute);font-size:14px;margin-top:12px!important;padding-top:10px;border-top:1px dashed var(--line)}
+.warn{color:#ffd9a8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.copy{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 14px var(--body);cursor:pointer}
+.copy:hover{border-color:var(--fire2)}
+@media (max-width:600px){.step{padding:76px 18px 18px}.step::before{left:18px;top:16px;width:44px;height:44px;font-size:22px}h1{font-size:28px}}
+
+/* 第 3 關：畫出 chrome://extensions/shortcuts 設定好的樣子 */
+.mock{margin-top:14px;border-radius:12px;background:#292a2d;border:1px solid #3c3d41;overflow:hidden;font-family:system-ui,'Microsoft JhengHei',sans-serif}
+.mock-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #3c3d41;font-size:15px;color:#e8eaed}
+.mock-head svg{width:20px;height:20px}
+.mock-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 16px}
+.mock-name{color:#e8eaed;font-size:15px}
+.mock-field small{display:block;color:#9aa0a6;font-size:12px;margin-bottom:4px}
+.mock-field b{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-width:120px;height:38px;padding:0 12px;border-radius:8px;background:#3c4043;color:#e8eaed;font-weight:500;font-size:15px;outline:2px solid var(--fire);outline-offset:2px}
+.mock-cap{margin:8px 0 0;color:var(--dim);font-size:13px}
+@media (max-width:600px){.mock-row{grid-template-columns:minmax(0,1fr)}.mock-field b{min-width:0;width:100%}}
+
+.daily,.faq{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.daily h2,.faq h2{font:700 22px/1.3 var(--disp);margin:0 0 12px}
+.daily ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.faq dl{margin:0}
+.faq dt{font-weight:700;margin-top:14px}
+.faq dt:first-child{margin-top:0}
+.faq dd{margin:4px 0 0;color:var(--mute)}
+.foot{margin-top:28px;color:var(--dim);font-size:13px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2=".35" y2="0"><stop offset="0" stop-color="#ff3d1f"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="#1d1a22" stroke="#3a3541"/><path d="M34 8c2 9-3 13-7 18-3 4-4 8-3 12-3-2-5-5-5-9-5 5-7 11-6 17 1 8 8 13 19 13s19-6 19-16c0-8-5-13-8-18-1 4-3 7-6 8 2-9-1-18-3-25z" fill="url(#lg)"/><path d="M33 33c1 5-2 7-3 10-1 4 1 8 5 8s7-3 6-8c-1-3-3-5-4-8-1 2-2 3-3 3 0-2 0-3-1-5z" fill="#fff3e2"/></svg>
+    <div>
+      <h1>高燃截取 安裝教學</h1>
+      <p class="lead">第一次照著做大約 5 分鐘。裝好之後，在遊戲裡按 <kbd>2</kbd> 就會剪下剛剛的精彩片段。</p>
+    </div>
+  </header>
+
+  <section class="need" aria-label="需要準備">
+    <b>你需要</b>
+    <ul>
+      <li>Windows 電腦，用電腦版 <b>Chrome</b> 或 <b>Edge</b></li>
+      <li>在電腦上玩第五人格（手機上的遊戲錄不到）</li>
+    </ul>
+  </section>
+
+  <nav class="quick" aria-label="下載與連結">
+    <a class="btn main" href="hypeclip-tools.zip" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>下載工具包</a>
+    <a class="btn" href="https://www.autohotkey.com/download/ahk-v2.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>下載 AutoHotkey v2</a>
+    <a class="btn" href="./">打開高燃截取網站</a>
+  </nav>
+
+  <ol class="steps">
+    <li class="step" id="s1">
+      <h2>下載工具包並解壓縮</h2>
+      <ul>
+        <li>按上面的「下載工具包」，得到 <code>hypeclip-tools.zip</code>。</li>
+        <li>在檔案上按右鍵 →「全部解壓縮」，放到一個<b>不會刪掉的地方</b>，例如「文件」資料夾。</li>
+        <li>解壓縮後裡面有：<code>hotkey-extension</code> 資料夾（擴充功能）和 <code>hypeclip-2key.ahk</code>（按 2 剪片的小工具）。</li>
+      </ul>
+      <p class="why warn">擴充功能是直接從這個資料夾載入的，之後不要刪掉或搬走，不然會失效。</p>
+    </li>
+
+    <li class="step" id="s2">
+      <h2>安裝擴充功能</h2>
+      <ol>
+        <li>在 Chrome 網址列輸入 <code>chrome://extensions</code> 後按 Enter（Edge 是 <code>edge://extensions</code>）。</li>
+        <li>打開右上角的<b>開發人員模式</b>。</li>
+        <li>按左上角的<b>載入未封裝項目</b>，選剛剛解壓縮出來的 <code>hotkey-extension</code> 資料夾。</li>
+        <li>出現「高燃截取・遊戲中快捷鍵」就裝好了。</li>
+      </ol>
+      <div class="row"><button class="copy" type="button" data-copy="chrome://extensions">複製 chrome://extensions</button></div>
+      <p class="why">這種網址不能直接點，要貼到網址列。</p>
+    </li>
+
+    <li class="step" id="s3">
+      <h2>把快捷鍵改成 Ctrl+2</h2>
+      <ol>
+        <li>在網址列輸入 <code>chrome://extensions/shortcuts</code> 後按 Enter（Edge 是 <code>edge://extensions/shortcuts</code>）。</li>
+        <li>找到「剪下高燃片段」，按旁邊的<b>鉛筆</b>，再按鍵盤 <kbd>Ctrl</kbd>+<kbd>2</kbd>。</li>
+        <li>右邊的「範圍」選<b>通用</b>（英文介面叫 Global，有些版本寫「全域」）。</li>
+      </ol>
+      <div class="row"><button class="copy" type="button" data-copy="chrome://extensions/shortcuts">複製 chrome://extensions/shortcuts</button></div>
+      <div class="mock" role="img" aria-label="設定好的樣子：剪下高燃片段，快速鍵 Ctrl + 2，範圍 通用">
+        <div class="mock-head"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M34 8c2 9-3 13-7 18-3 4-4 8-3 12-3-2-5-5-5-9-5 5-7 11-6 17 1 8 8 13 19 13s19-6 19-16c0-8-5-13-8-18-1 4-3 7-6 8 2-9-1-18-3-25z" fill="#ff7a35"/></svg>高燃截取・遊戲中快捷鍵</div>
+        <div class="mock-row">
+          <span class="mock-name">剪下高燃片段</span>
+          <span class="mock-field"><small>按下快速鍵</small><b>Ctrl + 2</b></span>
+          <span class="mock-field"><small>範圍</small><b>通用 <span aria-hidden="true">▾</span></b></span>
+        </div>
+      </div>
+      <p class="mock-cap">設定好應該長這樣（框起來的兩格）。</p>
+      <p class="why">剛裝好時預設是 Ctrl+Shift+2，但小工具送出的是 Ctrl+2，兩邊要一樣才會動。選「通用」，在遊戲裡按才有效。</p>
+    </li>
+
+    <li class="step" id="s4">
+      <h2>安裝 AutoHotkey v2</h2>
+      <ol>
+        <li>按上面的「下載 AutoHotkey v2」，或用這個連結：<a href="https://www.autohotkey.com/download/ahk-v2.exe">autohotkey.com/download/ahk-v2.exe</a>。</li>
+        <li>執行下載的 <code>ahk-v2.exe</code>，照預設選項安裝就好。</li>
+      </ol>
+      <p class="why">AutoHotkey 是免費軟體，小工具要靠它執行。</p>
+    </li>
+
+    <li class="step" id="s5">
+      <h2>用系統管理員身分執行小工具</h2>
+      <ol>
+        <li>在 <code>hypeclip-2key.ahk</code> 上按<b>右鍵 →「以系統管理員身分執行」</b>（Windows 11 要先點「顯示其他選項」）。</li>
+        <li>跳出「要允許此 App 變更你的裝置嗎？」時按<b>是</b>。</li>
+        <li>右下角工作列出現綠色 <b>H</b> 圖示，就是在執行了。</li>
+      </ol>
+      <p class="why">第五人格如果是用系統管理員權限執行，小工具也要一樣，才收得到遊戲裡的按鍵。小工具只在第五人格的視窗裡有反應，在聊天軟體打字按 2 不會剪。</p>
+    </li>
+
+    <li class="step" id="s6">
+      <h2>打開網站，開始回溯錄影</h2>
+      <ol>
+        <li>打開 <a href="./">downwindnature.github.io/hypeclip</a>。右上角「快捷鍵擴充」要是<b>綠燈</b>，不是的話按 <kbd>F5</kbd> 重新整理。</li>
+        <li>按「開始回溯錄影」，在跳出的視窗選<b>整個畫面</b>。雙螢幕要選<b>有遊戲的那個螢幕</b>。</li>
+        <li>勾選<b>同時分享系統音訊</b>（不勾就沒有遊戲聲音），再按「分享」。</li>
+        <li>這個分頁要一直開著。視窗縮小沒關係，關掉就停了。</li>
+      </ol>
+    </li>
+
+    <li class="step" id="s7">
+      <h2>在遊戲裡按 2</h2>
+      <ul>
+        <li>打出神操作就按 <kbd>2</kbd>（也可以按 <kbd>Ctrl</kbd>+<kbd>2</kbd>），不用切回網頁。</li>
+        <li>網頁會剪下<b>往前 30 秒＋往後 5 秒</b>的影片，秒數可以在網頁的設定裡改。</li>
+        <li>剪好的影片在網頁下方「高燃片段」，可以播放、下載。也可以在設定裡選「自動存到資料夾」，就不用一段一段下載。</li>
+      </ul>
+    </li>
+  </ol>
+
+  <section class="daily" aria-labelledby="dailyTitle">
+    <h2 id="dailyTitle">之後每次要用</h2>
+    <ol>
+      <li>看右下角有沒有綠色 H 圖示，沒有的話照第 5 步再開一次。</li>
+      <li>打開網站，按「開始回溯錄影」，選有遊戲的螢幕。</li>
+      <li>進遊戲，精彩時刻按 <kbd>2</kbd>。</li>
+    </ol>
+  </section>
+
+  <section class="faq" aria-labelledby="faqTitle">
+    <h2 id="faqTitle">遇到問題</h2>
+    <dl>
+      <dt>在遊戲裡按 2 沒反應</dt>
+      <dd>先直接按 <kbd>Ctrl</kbd>+<kbd>2</kbd>。<b>這樣有剪到</b>：問題在小工具，確認它是用系統管理員身分執行（滑鼠移到 H 圖示上會顯示權限，還有最近一次在哪個程式按了 2）。<b>這樣也沒剪到</b>：確認網頁是「回溯錄影中」、右上角「快捷鍵擴充」是綠燈，還有第 3 步的快捷鍵是 Ctrl+2、範圍是「通用」。</dd>
+      <dt>錄到的是另一個螢幕</dt>
+      <dd>按「停止」再按「開始回溯錄影」，這次選有遊戲的那個螢幕。網頁上的預覽就是會錄到的畫面。</dd>
+      <dt>錄出來是黑畫面</dt>
+      <dd>把遊戲的顯示模式改成「無邊框視窗」或「視窗化全螢幕」。</dd>
+      <dt>影片沒有聲音</dt>
+      <dd>開始錄的時候要選「整個畫面」，並勾選「同時分享系統音訊」。</dd>
+      <dt>Chrome 問要不要停用開發人員模式的擴充功能</dt>
+      <dd>不要停用，按關閉或取消就好，不然快捷鍵會失效。</dd>
+      <dt>Ctrl+2 在別的地方被佔用了</dt>
+      <dd>範圍設成「通用」後，Chrome 開著的時候，在其他程式按 Ctrl+2 也會變成剪片，Chrome 本身「切到第 2 個分頁」的快捷鍵也一樣。</dd>
+      <dt>想開機自動開小工具</dt>
+      <dd>按 <kbd>Win</kbd>+<kbd>R</kbd> 輸入 <code>shell:startup</code>，把 <code>hypeclip-2key.ahk</code> 的捷徑放進去。開機時會問一次權限，按「是」。</dd>
+      <dt>不是玩第五人格</dt>
+      <dd>其他遊戲可以直接按 <kbd>Ctrl</kbd>+<kbd>2</kbd>。想在其他遊戲也只按 2，用記事本打開 <code>hypeclip-2key.ahk</code>，照裡面的說明加上那個遊戲的程式名稱。</dd>
+    </dl>
+  </section>
+
+  <p class="foot">錄影全部在你自己的電腦上處理，不會上傳到任何地方。</p>
+</div>
+<script>
+{
+  for (const b of document.querySelectorAll('[data-copy]')) {
+    const label = b.textContent;
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '已複製，貼到網址列'; }
+      catch (e) { b.textContent = '請手動輸入：' + b.dataset.copy; }
+      setTimeout(() => { b.textContent = label; }, 2200);
+    });
+  }
+}
+</script>
+</body>
+</html>
