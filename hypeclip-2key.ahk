@@ -21,8 +21,11 @@
 ; 要加別的遊戲：複製一行，把 exe 名稱換成那個遊戲的程式名稱
 ; （開遊戲後，工作管理員 →「詳細資料」分頁可以看到）。
 GroupAdd "HypeclipGames", "ahk_exe dwrg.exe"               ; 第五人格 電腦版
-GroupAdd "HypeclipGames", "ahk_exe javaw.exe"              ; Minecraft Java 版
-GroupAdd "HypeclipGames", "ahk_exe Minecraft.Windows.exe"  ; Minecraft 基岩版
+
+; Minecraft 的 2 是「切換快捷欄第 2 格」，打開後每切一次都會剪一段。
+; 確定要的話，把下面兩行最前面的分號 ; 拿掉：
+; GroupAdd "HypeclipGames", "ahk_exe javaw.exe"              ; Minecraft Java 版
+; GroupAdd "HypeclipGames", "ahk_exe Minecraft.Windows.exe"  ; Minecraft 基岩版
 
 ; 想讓任何視窗都能按 2 剪：在下面這行最前面加一個分號 ;
 #HotIf WinActive("ahk_group HypeclipGames")
