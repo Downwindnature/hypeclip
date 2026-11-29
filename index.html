@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>高燃截取｜回溯錄影</title>
-<meta name="description" content="背景一直回溯錄影，精彩瞬間按一下，就把剛剛那段存成 MP4 和截圖。">
+<meta name="description" content="背景一直回溯錄影，精彩瞬間按一下，就把剛剛那段存成 MP4。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='.35' y2='0'%3E%3Cstop offset='0' stop-color='%23ff3d1f'/%3E%3Cstop offset='1' stop-color='%23ffb347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%231d1a22'/%3E%3Cpath d='M34 8c2 9-3 13-7 18-3 4-4 8-3 12-3-2-5-5-5-9-5 5-7 11-6 17 1 8 8 13 19 13s19-6 19-16c0-8-5-13-8-18-1 4-3 7-6 8 2-9-1-18-3-25z' fill='url(%23g)'/%3E%3Cpath d='M33 33c1 5-2 7-3 10-1 4 1 8 5 8s7-3 6-8c-1-3-3-5-4-8-1 2-2 3-3 3 0-2 0-3-1-5z' fill='%23fff3e2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -234,7 +234,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
       <div class="controls">
         <button class="btn-clip" id="btnClip" type="button" disabled>
           <span class="clip-main">剪下高燃！</span>
-          <span class="clip-keys">本頁按 <kbd class="key-now">2</kbd>・遊戲中按 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd>，裝了「只按 2」小工具就直接按 <kbd>2</kbd></span>
+          <span class="clip-keys">本頁按 <kbd class="key-now">2</kbd>・遊戲中按 <kbd>Ctrl</kbd>+<kbd>2</kbd>，裝了「只按 2」小工具就直接按 <kbd>2</kbd></span>
         </button>
         <button class="btn-stop" id="btnStop" type="button" hidden>停止</button>
       </div>
@@ -265,7 +265,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
       <div class="field">
         <div class="field-head">自動存到資料夾</div>
         <div class="dir" id="dirBox"></div>
-        <p class="note">選了之後，每段影片（MP4）和截圖（PNG）會直接存進去，不用一個一個下載。</p>
+        <p class="note">選了之後，每段影片（MP4）會直接存進去，不用一個一個下載；有打開「存截圖」才會另外存 PNG。</p>
       </div>
       <p class="note lock" id="lockNote" hidden>錄影中不能改解析度、幀率、畫質和麥克風，停止後再改。</p>
     </aside>
@@ -291,34 +291,34 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
         <li>用電腦版 <b>Chrome</b> 或 <b>Edge</b> 開這個網頁。</li>
         <li>按「開始回溯錄影」，選<b>整個畫面</b>，勾選<b>同時分享系統音訊</b>（不勾就沒有遊戲聲音）。雙螢幕要選<b>有遊戲的那個螢幕</b>，網頁上的預覽就是會錄到的畫面。</li>
         <li>回到遊戲照常玩。這個分頁要一直開著，視窗縮小沒關係。</li>
-        <li>打出神操作就在遊戲裡按快捷鍵，不用切回這個網頁。會存下<b>往前 N 秒＋往後 M 秒</b>的 MP4，加上按下那一瞬間的截圖。</li>
+        <li>打出神操作就在遊戲裡按快捷鍵，不用切回這個網頁。會存下<b>往前 N 秒＋往後 M 秒</b>的 MP4。想要的話，設定裡可以打開「存截圖」，另外存一張按下那一瞬間的畫面。</li>
         <li>按下後的「再錄」期間又按一次，同一段會再延長，不會拆成兩段。</li>
       </ol>
     </details>
     <details id="ext">
-      <summary>第 1 步：遊戲中按 Ctrl+Shift+2 就剪（安裝擴充功能）</summary>
+      <summary>第 1 步：遊戲中按 Ctrl+2 就剪（安裝擴充功能）</summary>
       <p>網頁在你玩遊戲時收不到鍵盤，所以要裝附帶的小擴充功能 <code>hotkey-extension</code>，由它把全域快捷鍵轉給這個網頁。</p>
       <ol>
         <li>網址列輸入 <code>chrome://extensions</code>（Edge 是 <code>edge://extensions</code>），打開<b>開發人員模式</b>。</li>
         <li>按<b>載入未封裝項目</b>，選 <code>hotkey-extension</code> 資料夾。</li>
-        <li>到 <code>chrome://extensions/shortcuts</code>，確認「剪下高燃片段」是 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd>，旁邊的範圍選<b>通用</b>（英文介面叫 Global）。以前裝過舊版（Ctrl+Shift+9）的話，在這裡改成 Ctrl+Shift+2。</li>
+        <li>到 <code>chrome://extensions/shortcuts</code>，把「剪下高燃片段」改成 <kbd>Ctrl</kbd>+<kbd>2</kbd>，旁邊的範圍選<b>通用</b>（英文介面叫 Global）。剛裝好時預設是 Ctrl+Shift+2，因為 Chrome 只允許擴充功能預設成 Ctrl+Shift+數字，所以要自己改一次。</li>
         <li>如果你是直接開電腦裡的 HTML 檔，要在擴充功能的「詳細資料」打開<b>允許存取檔案網址</b>。</li>
         <li>重新整理這個網頁，右上角的「快捷鍵擴充」變成綠燈就完成了。按下快捷鍵時，擴充圖示會短暫顯示 OK（有剪到）或 OFF（網頁還沒開始錄）。</li>
       </ol>
-      <p class="note">Chrome 規定擴充功能的快捷鍵一定要含 Ctrl 或 Alt，所以只按 2 要靠第 2 步的小工具。擴充預設只在 github.io、netlify.app、web.app、firebaseapp.com、localhost 和本機檔案上作用；放在別的網域，要把網域加進 <code>manifest.json</code> 的 <code>matches</code>。</p>
+      <p class="note">Chrome 規定擴充功能的快捷鍵一定要含 Ctrl 或 Alt，所以只按 2 要靠第 2 步的小工具。Ctrl+2 設成「通用」後，Chrome 開著的時候，在其他程式按 Ctrl+2 也會變成剪片（Chrome 本身「切到第 2 個分頁」的快捷鍵也會被佔用）。擴充預設只在 github.io、netlify.app、web.app、firebaseapp.com、localhost 和本機檔案上作用；放在別的網域，要把網域加進 <code>manifest.json</code> 的 <code>matches</code>。</p>
     </details>
     <details id="key2">
       <summary>第 2 步（選用）：遊戲中只按 2 就剪（AutoHotkey 小工具）</summary>
-      <p>小工具 <code>hypeclip-2key.ahk</code> 會在你按鍵盤上排的 <kbd>2</kbd> 時，幫你送出 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd> 給擴充功能。遊戲本身照樣收到 2。</p>
+      <p>小工具 <code>hypeclip-2key.ahk</code> 會在你按鍵盤上排的 <kbd>2</kbd> 時，幫你送出 <kbd>Ctrl</kbd>+<kbd>2</kbd> 給擴充功能。遊戲本身照樣收到 2。</p>
       <ol>
-        <li>先完成第 1 步，小工具是透過擴充功能把按鍵轉給網頁的。</li>
+        <li>先完成第 1 步（快捷鍵設成 Ctrl+2），小工具是透過擴充功能把按鍵轉給網頁的。快捷鍵若設成別的組合，要改檔案最上面的 <code>ClipKey</code> 那一行。</li>
         <li>安裝免費的 <b>AutoHotkey v2</b>（<a href="https://www.autohotkey.com/" rel="noopener">autohotkey.com</a>）。</li>
         <li>雙擊 <code>hypeclip-2key.ahk</code>，跳出「要允許此 App 變更你的裝置嗎？」時按<b>是</b>（遊戲常用系統管理員權限執行，小工具也要同樣權限才收得到按鍵）。右下角工作列出現綠色 H 圖示，就是在執行了。</li>
         <li>預設只在<b>第五人格電腦版</b>的視窗裡有效，在聊天軟體打字按 2 不會剪。要加別的遊戲，用記事本打開檔案，照裡面的說明加一行。Minecraft 的 2 是切換快捷欄第 2 格，所以預設關著，檔案裡拿掉兩個分號就能打開。</li>
         <li>滑鼠移到 H 圖示上，會顯示最近一次在哪個程式按了 2、有沒有送出剪片，排查時很好用。</li>
         <li>想開機自動執行：按 <kbd>Win</kbd>+<kbd>R</kbd> 輸入 <code>shell:startup</code>，把這個檔案的捷徑放進去（每次開機會問一次權限）。</li>
       </ol>
-      <p class="note">在遊戲裡每按一次 2 都會剪一段，如果遊戲裡 2 有別的用途，那個動作也會順便剪。有反作弊的遊戲可能會擋這類小工具，那時就直接按 Ctrl+Shift+2。</p>
+      <p class="note">在遊戲裡每按一次 2 都會剪一段，如果遊戲裡 2 有別的用途，那個動作也會順便剪。有反作弊的遊戲可能會擋這類小工具，那時就直接按 Ctrl+2。</p>
     </details>
     <details>
       <summary>常見問題</summary>
@@ -327,7 +327,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
         <dt>沒有聲音？</dt><dd>分享時要選「整個畫面」並勾選「同時分享系統音訊」。只分享單一視窗時，有些版本的 Chrome 不提供聲音。</dd>
         <dt>遊戲變卡？</dt><dd>把解析度改 720p、幀率改 30、畫質改標準。「編碼」顯示「軟體」代表沒用到顯卡，會比較吃 CPU。</dd>
         <dt>自動偵測亂剪，或都不剪？</dt><dd>調整靈敏度。它看的是「聲音突然比平常大很多」，像你大叫、爆炸、團戰；聲音條上的白線就是觸發門檻。</dd>
-        <dt>在遊戲裡按 2 沒反應？</dt><dd>先在遊戲裡直接按 Ctrl+Shift+2。<b>有剪到</b>：問題在小工具，確認它是用系統管理員權限執行（滑鼠移到 H 圖示上會顯示），以及 H 圖示上顯示的程式名稱有在小工具的清單裡。<b>也沒剪到</b>：確認這個網頁是「回溯錄影中」、右上角「快捷鍵擴充」是綠燈，以及 chrome://extensions/shortcuts 的範圍是「通用」。雙螢幕不影響快捷鍵。</dd>
+        <dt>在遊戲裡按 2 沒反應？</dt><dd>先在遊戲裡直接按 Ctrl+2。<b>有剪到</b>：問題在小工具，確認它是用系統管理員權限執行（滑鼠移到 H 圖示上會顯示），以及 H 圖示上顯示的程式名稱有在小工具的清單裡。<b>也沒剪到</b>：確認這個網頁是「回溯錄影中」、右上角「快捷鍵擴充」是綠燈，以及 chrome://extensions/shortcuts 的快捷鍵是 Ctrl+2、範圍是「通用」。雙螢幕不影響快捷鍵。</dd>
         <dt>手機遊戲可以嗎？</dt><dd>網頁沒辦法錄手機畫面。手機請用系統內建的螢幕錄影，或把手機畫面投到電腦上再用這個錄。</dd>
       </dl>
     </details>
@@ -369,8 +369,9 @@ const TOGGLES = [
   { key: 'auto', label: '自動偵測高燃', desc: '聲音突然變大時自動剪，像是你大叫、爆炸、團戰。', live: true },
   { key: 'mic', label: '錄麥克風', desc: '把你的聲音也錄進去，建議戴耳機。', live: false },
   { key: 'beep', label: '提示音', desc: '剪下時「嗶」一聲，玩遊戲時也知道有剪到。', live: true },
+  { key: 'snap', label: '存截圖', desc: '另外存一張按下那一瞬間的 PNG 截圖。關掉就只存影片。', live: true },
 ];
-const DEF = { pre: 30, post: 5, res: '1080', fps: 60, q: 'high', mic: false, auto: false, beep: true, sens: 5, key: 'Digit2' };
+const DEF = { pre: 30, post: 5, res: '1080', fps: 60, q: 'high', mic: false, auto: false, beep: true, snap: false, sens: 5, key: 'Digit2' };
 const cfg = Object.assign({}, DEF);
 try {
   const saved = JSON.parse(localStorage.getItem('hypeclip:v1') || '{}') || {};
@@ -943,17 +944,21 @@ function finalize(p) {
   if (dir.ok) queueSave(c);
 }
 
-// 按下那一瞬間的畫面：存 PNG 原圖＋小縮圖
+// 按下那一瞬間的畫面：一定做片段列表用的小縮圖；有開「存截圖」才另外做 PNG 原圖
 async function snapshot(frame, ids) {
   try {
     const w = frame.displayWidth, h = frame.displayHeight;
-    const big = new OffscreenCanvas(w, h);
-    big.getContext('2d').drawImage(frame, 0, 0, w, h);
-    frame.close();
     const tw = Math.min(640, w), th = Math.max(1, Math.round(h * tw / w));
     const small = new OffscreenCanvas(tw, th);
-    small.getContext('2d').drawImage(big, 0, 0, tw, th);
-    const [png, jpg] = await Promise.all([big.convertToBlob({ type: 'image/png' }), small.convertToBlob({ type: 'image/jpeg', quality: 0.82 })]);
+    small.getContext('2d').drawImage(frame, 0, 0, tw, th);
+    let pngP = Promise.resolve(null);
+    if (cfg.snap) {
+      const big = new OffscreenCanvas(w, h);
+      big.getContext('2d').drawImage(frame, 0, 0, w, h);
+      pngP = big.convertToBlob({ type: 'image/png' });
+    }
+    frame.close();
+    const [png, jpg] = await Promise.all([pngP, small.convertToBlob({ type: 'image/jpeg', quality: 0.82 })]);
     for (const id of ids) attachSnap(id, png, jpg);
   } catch (e) {
     try { frame.close(); } catch (e2) {}
@@ -964,10 +969,10 @@ function attachSnap(id, png, jpg) {
   const p = R.pending.find((x) => x.id === id);
   if (p) { p.snap = png; p.thumb = jpg; }
   const c = clips.find((x) => x.id === id);
-  if (c && !c.snap) {
+  if (c && !c.thumb) {
     c.snap = png; c.thumb = jpg; c.thumbUrl = URL.createObjectURL(jpg);
     renderClips();
-    if (dir.ok) queueSave(c);
+    if (dir.ok && png) queueSave(c);
   }
 }
 
@@ -1185,7 +1190,7 @@ function cardHTML(c) {
   return `<button class="thumb" type="button" data-act="play" aria-label="播放片段 #${c.id}">${c.thumbUrl ? `<img src="${c.thumbUrl}" alt="">` : '<span class="ph"></span>'}<span class="src${s === 'auto' ? ' auto' : ''}">${srcName[s] || '手動'}</span><span class="dur">${fmtDur(c.dur)}</span><span class="playic" aria-hidden="true"></span></button>`
     + `<div class="card-body"><div class="card-title">#${c.id}<span>${fmtTime(c.wall)}</span></div>`
     + `<div class="card-meta">${c.w}×${c.h}・${fmtMB(c.size)}${c.hasAudio ? '' : '・無聲'}${c.savedVideo ? '・<em>已存到資料夾</em>' : ''}</div>`
-    + `<div class="card-actions"><button type="button" class="btn-s" data-act="dl">影片</button><button type="button" class="btn-s" data-act="snap"${c.snap ? '' : ' disabled'}>截圖</button><button type="button" class="btn-s danger" data-act="del" aria-label="刪除片段 #${c.id}">刪除</button></div></div>`;
+    + `<div class="card-actions"><button type="button" class="btn-s" data-act="dl">下載影片</button>${c.snap ? '<button type="button" class="btn-s" data-act="snap">截圖</button>' : ''}<button type="button" class="btn-s danger" data-act="del" aria-label="刪除片段 #${c.id}">刪除</button></div></div>`;
 }
 const cardEls = new Map();
 function renderClips() {

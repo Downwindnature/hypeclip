@@ -7,18 +7,21 @@
 ;  需要先準備：
 ;    1. AutoHotkey v2（免費）：https://www.autohotkey.com/
 ;    2. 「高燃截取」的快捷鍵擴充功能（hotkey-extension），
-;       快捷鍵是 Ctrl+Shift+2、範圍設成「通用」（英文介面叫 Global）
+;       快捷鍵設成 Ctrl+2、範圍設成「通用」（英文介面叫 Global）
 ;
-;  原理：在遊戲裡按鍵盤上排的 2 → 這個小工具送出 Ctrl+Shift+2
+;  原理：在遊戲裡按鍵盤上排的 2 → 這個小工具送出 Ctrl+2
 ;        → 擴充功能收到 → 「高燃截取」網頁剪下片段
 ;  遊戲本身照樣會收到 2，原本 2 的功能不受影響。
 ;
 ;  排查：滑鼠移到右下角工作列的綠色 H 圖示上，會顯示最近一次
 ;        在哪個程式按了 2、有沒有送出剪片，以及目前的權限。
 ;
-;  如果你在 chrome://extensions/shortcuts 把擴充的快捷鍵改掉了，
-;  下面 Send 那一行也要跟著改（^ = Ctrl、+ = Shift、! = Alt）。
 ; ============================================================
+
+; ---- 要送出的組合鍵：一定要跟 chrome://extensions/shortcuts 裡
+;      「剪下高燃片段」設定的一樣 ----
+;      ^ = Ctrl、+ = Shift、! = Alt。例如 Ctrl+2 寫 "^2"、Ctrl+Shift+2 寫 "^+2"
+ClipKey := "^2"
 
 ; ---- 用系統管理員權限執行 ----
 ; 遊戲若用系統管理員權限執行，Windows 會擋掉一般權限的小工具，
@@ -48,7 +51,7 @@ UpdateTip("還沒偵測到按 2")
 ; ~ = 遊戲照樣收到 2；* = 同時按著 Shift／Ctrl（例如奔跑、蹲下）也有效
 #HotIf WinActive("ahk_group HypeclipGames")
 ~*2:: {
-    Send "^+2"      ; 通知擴充功能剪片
+    Send ClipKey    ; 通知擴充功能剪片
     UpdateTip("在 " ActiveExe() " 按了 2 → 已送出剪片")
     KeyWait "2"     ; 按住不放只算一次
 }

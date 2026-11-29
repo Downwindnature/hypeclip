@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "高燃截取・遊戲中快捷鍵",
-  "version": "1.1.0",
-  "description": "在遊戲中按 Ctrl+Shift+2（搭配小工具可以只按 2），讓「高燃截取」網頁剪下剛剛的精彩片段。",
+  "version": "1.1.1",
+  "description": "在遊戲中按快捷鍵（建議設成 Ctrl+2；搭配小工具可以只按 2），讓「高燃截取」網頁剪下剛剛的精彩片段。",
   "minimum_chrome_version": "110",
   "icons": {
     "16": "icon16.png",
@@ -10,7 +10,7 @@
     "128": "icon128.png"
   },
   "action": {
-    "default_title": "高燃截取：剪下高燃片段（Ctrl+Shift+2）",
+    "default_title": "高燃截取：剪下高燃片段",
     "default_icon": {
       "16": "icon16.png",
       "48": "icon48.png"
