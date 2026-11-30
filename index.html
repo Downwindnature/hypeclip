@@ -91,7 +91,10 @@ h1{font:700 30px/1.05 var(--disp);margin:0;letter-spacing:.02em}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
 .stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .stats dt{font-size:12px;color:var(--dim)}
-.stats dd{margin:0;font:600 14px/1.45 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats dd{margin:0;font:600 14px/1.45 var(--disp);overflow-wrap:anywhere}
+.hint{padding:10px 14px;border-radius:12px;background:rgba(255,198,90,.08);border:1px solid rgba(255,198,90,.35);color:#ffe3ad;font-size:13px;display:grid;gap:4px}
+.paused{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 28px);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,9,12,.8);color:var(--ink);font:500 13px/1.3 var(--body);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.paused:hover{border-color:var(--fire2)}
 @media (max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.clip-main{font-size:24px}}
 
 .meter{display:grid;grid-template-columns:auto minmax(0,1fr) 76px;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
@@ -228,6 +231,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
         </div>
         <div class="rec" id="rec" hidden><i></i>回溯錄影中</div>
         <div class="flash" id="flash"></div>
+        <button class="paused" id="previewPaused" type="button" hidden>預覽已暫停，錄影照常進行・點一下看 8 秒</button>
       </div>
 
       <div class="tape">
@@ -249,6 +253,7 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
         <div><dt>緩衝佔用</dt><dd id="sMem">—</dd></div>
         <div><dt>掉幀</dt><dd id="sDrop">—</dd></div>
       </dl>
+      <div class="hint" id="hint" role="status" hidden></div>
 
       <div class="meter">
         <span>聲音</span>
@@ -330,7 +335,8 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
       <dl class="faq">
         <dt>錄出來是黑畫面？</dt><dd>把遊戲改成「無邊框視窗」或「視窗化全螢幕」。獨佔全螢幕有時錄不到。</dd>
         <dt>沒有聲音？</dt><dd>分享時要選「整個畫面」並勾選「同時分享系統音訊」。只分享單一視窗時，有些版本的 Chrome 不提供聲音。</dd>
-        <dt>遊戲變卡？</dt><dd>把解析度改 720p、幀率改 30、畫質改標準。「編碼」顯示「軟體」代表沒用到顯卡，會比較吃 CPU。</dd>
+        <dt>遊戲變卡？</dt><dd>把解析度改 720p、幀率改 60 或 30、畫質改標準。「編碼」顯示「軟體」代表沒用到顯卡，會比較吃 CPU。</dd>
+        <dt>影片有點糊、不順？</dt><dd>畫質選「高」或「極高」；畫面下方提示說來源畫面被縮小時，把解析度改成「原始」。不順的話看「掉幀」，偏高就把幀率或解析度調低。90、120 fps 要看 Chrome 和電腦跟不跟得上，「畫面」那格會顯示實際錄到幾 fps（例如 118/120）。</dd>
         <dt>自動偵測亂剪，或都不剪？</dt><dd>調整靈敏度。它看的是「聲音突然比平常大很多」，像你大叫、爆炸、團戰；聲音條上的白線就是觸發門檻。</dd>
         <dt>在遊戲裡按 2 沒反應？</dt><dd>先在遊戲裡直接按 Ctrl+2。<b>有剪到</b>：問題在小工具，確認它是用系統管理員權限執行（滑鼠移到 H 圖示上會顯示），以及 H 圖示上顯示的程式名稱有在小工具的清單裡。<b>也沒剪到</b>：確認這個網頁是「回溯錄影中」、右上角「快捷鍵擴充」是綠燈，以及 chrome://extensions/shortcuts 的快捷鍵是 Ctrl+2、範圍是「通用」。雙螢幕不影響快捷鍵。</dd>
         <dt>手機遊戲可以嗎？</dt><dd>網頁沒辦法錄手機畫面。手機請用系統內建的螢幕錄影，或把手機畫面投到電腦上再用這個錄。</dd>
@@ -359,7 +365,7 @@ const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 root.dataset.hypeclip = 'idle';
 const DEMO = location.hash === '#demo';
-const KEY_US = 1e6;
+const KEY_US = 2e6; // 每 2 秒一個關鍵影格：間隔越長，同樣位元率下畫質越好
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------------- 設定 ---------------- */
@@ -367,7 +373,7 @@ const SEGS = [
   { key: 'pre', label: '往前保留', unit: '秒', live: true, opts: [[10, '10'], [15, '15'], [20, '20'], [30, '30'], [45, '45'], [60, '60']] },
   { key: 'post', label: '按下後再錄', unit: '秒', live: true, opts: [[0, '0'], [3, '3'], [5, '5'], [10, '10']] },
   { key: 'res', label: '解析度', live: false, opts: [['720', '720p'], ['1080', '1080p'], ['0', '原始']] },
-  { key: 'fps', label: '幀率', unit: 'fps', live: false, opts: [[30, '30'], [60, '60']] },
+  { key: 'fps', label: '幀率', unit: 'fps', live: false, opts: [[30, '30'], [60, '60'], [90, '90'], [120, '120']] },
   { key: 'q', label: '畫質', live: false, opts: [['std', '標準'], ['high', '高'], ['max', '極高']] },
 ];
 const TOGGLES = [
@@ -443,6 +449,7 @@ function resetR() {
     t0: performance.now(), vMode: null, vOff: 0, vRawFirst: 0, aMode: null, aOff: 0, aSeen: 0,
     v: [], a: [], bytes: 0, lastFrameS: null, lastVChunkS: null,
     frames: 0, encoded: 0, dropped: 0, errs: 0, pending: [], snapWait: [], lastResizeToast: 0,
+    slotBase: null, lastSlot: -1, srcW: 0, srcH: 0, startedAt: 0,
   });
 }
 resetR();
@@ -524,10 +531,13 @@ async function begin(stream, mic) {
   if (gen !== R.gen) return;
   R.hasAudio = !!at;
   $('#preview').srcObject = new MediaStream([vt]);
+  try { const caps = vt.getCapabilities ? vt.getCapabilities() : {}; R.srcW = (caps.width && caps.width.max) || 0; R.srcH = (caps.height && caps.height.max) || 0; } catch (e) {}
+  schedulePreviewPause();
   R.vReader = new MediaStreamTrackProcessor({ track: vt }).readable.getReader();
   if (at) R.aReader = new MediaStreamTrackProcessor({ track: at }).readable.getReader();
   R.t0 = performance.now();
   R.on = true;
+  R.startedAt = performance.now();
   root.dataset.hypeclip = 'ready';
   pumpVideo(gen);
   if (at) pumpAudio(gen);
@@ -560,6 +570,8 @@ function teardown() {
   try { if (R.actx) R.actx.close(); } catch (e) {}
   if (demoStream.stopper) demoStream.stopper();
   $('#preview').srcObject = null;
+  clearTimeout(previewTimer);
+  $('#previewPaused').hidden = true;
   resetR(); resetM();
   root.dataset.hypeclip = 'idle';
   render();
@@ -596,7 +608,13 @@ function onFrame(f) {
     if (!R.vBusy) setupVideo(w, h);
     return;
   }
-  if (R.venc.state !== 'configured' || R.venc.encodeQueueSize > 3) { R.dropped++; f.close(); return; }
+  // 時間格：每 1/fps 秒一格，每格最多編一張。來源比設定快時略過多的，播放節奏也會平均
+  const fd = 1e6 / R.vinfo.fps;
+  if (R.slotBase === null) R.slotBase = f.timestamp;
+  const slot = Math.round((f.timestamp - R.slotBase) / fd);
+  if (slot <= R.lastSlot) { f.close(); return; }
+  if (R.venc.state !== 'configured' || R.venc.encodeQueueSize > Math.max(4, Math.round(R.vinfo.fps / 10))) { R.dropped++; f.close(); return; }
+  R.lastSlot = slot;
   const key = R.forceKey || f.timestamp - R.lastKey >= KEY_US;
   if (key) { R.forceKey = false; R.lastKey = f.timestamp; }
   let g = f;
@@ -614,12 +632,22 @@ function avcLevel(w, h, fps) {
   for (const [fs, mbps, hex] of L) if (mbs <= fs && rate <= mbps) return hex;
   return '3E';
 }
+// 1080p60：標準約 10、高約 19、極高約 31 Mbps；90／120 fps 再往上加
 function calcBitrate(w, h, fps) {
-  const bpp = { std: 0.06, high: 0.09, max: 0.14 }[cfg.q] || 0.09;
-  return Math.round(Math.min(60e6, Math.max(2e6, w * h * (fps <= 30 ? 40 : fps) * bpp)));
+  const bpp = { std: 0.08, high: 0.15, max: 0.25 }[cfg.q] || 0.15;
+  const eff = fps <= 30 ? 40 : fps <= 60 ? fps : 60 + (fps - 60) * 0.6;
+  return Math.round(Math.min(100e6, Math.max(3e6, w * h * eff * bpp)));
 }
 async function pickVideoConfig(w, h) {
-  const fps = cfg.fps, bitrate = calcBitrate(w, h, fps), L = avcLevel(w, h, fps), px = w * h * fps;
+  // 設定的幀率編不動（例如 4K 120）就依序退到 60、30
+  for (const fps of [...new Set([cfg.fps, 60, 30])].filter((x) => x <= cfg.fps)) {
+    const pick = await pickForFps(w, h, fps);
+    if (pick) return pick;
+  }
+  return null;
+}
+async function pickForFps(w, h, fps) {
+  const bitrate = calcBitrate(w, h, fps), L = avcLevel(w, h, fps), px = w * h * fps;
   const vp9L = px <= 2.1e6 * 30 ? '40' : px <= 2.1e6 * 60 ? '41' : px <= 8.9e6 * 30 ? '50' : px <= 8.9e6 * 60 ? '51' : '52';
   const avc = ['6400', '4D40', '42E0'].map((p) => ({ codec: `avc1.${p}${L}`, mux: 'avc', label: 'H.264', avc: true }));
   const vp9 = { codec: `vp09.00.${vp9L}.08`, mux: 'vp9', label: 'VP9' };
@@ -636,7 +664,7 @@ async function pickVideoConfig(w, h) {
     if (c.avc) config.avc = { format: 'avc' };
     try {
       const s = await VideoEncoder.isConfigSupported(config);
-      if (s && s.supported) return { config, mux: c.mux, label: c.label, hw: acc === 'prefer-hardware' };
+      if (s && s.supported) return { config, mux: c.mux, label: c.label, hw: acc === 'prefer-hardware', fps };
     } catch (e) {}
   }
   return null;
@@ -662,7 +690,9 @@ async function setupVideo(w, h) {
     const enc = new VideoEncoder({ output: (c, m) => onVChunk(c, m, gen), error: (e) => onVErr(e, gen) });
     enc.configure(pick.config);
     R.venc = enc;
-    R.vinfo = { width: w, height: h, mux: pick.mux, label: pick.label, hw: pick.hw };
+    R.vinfo = { width: w, height: h, mux: pick.mux, label: pick.label, hw: pick.hw, fps: pick.fps, bitrate: pick.config.bitrate };
+    R.slotBase = null; R.lastSlot = -1;
+    if (pick.fps < cfg.fps) toast(`這台電腦編不動 ${w}×${h}・${cfg.fps} fps，改用 ${pick.fps} fps`, 'warn');
     R.vdesc = null;
     R.forceKey = true;
   } catch (e) {
@@ -866,12 +896,6 @@ function finalizeAll() {
   R.pending = [];
 }
 
-function frameDur(vids) {
-  const n = Math.min(vids.length - 1, 30);
-  if (n < 1) return Math.round(1e6 / cfg.fps);
-  return Math.max(1000, Math.round((vids[vids.length - 1].rt - vids[vids.length - 1 - n].rt) / n));
-}
-
 function buildMp4(startS, endS) {
   const v = R.v, info = R.vinfo, vdesc = R.vdesc;
   if (!info || !vdesc || v.length < 2) return null;
@@ -908,14 +932,17 @@ function buildMp4(startS, endS) {
   if (hasAudio) opts.audio = { codec: ai.mux, numberOfChannels: ai.numberOfChannels, sampleRate: ai.sampleRate };
   const mux = new Mp4Muxer.Muxer(opts);
   // MP4 裡兩軌都從 0 開始；聲音第一格最多差半格（約 10 ms）
-  const fd = frameDur(vids), v0 = vids[0].rt;
+  // 每張畫面放在固定的時間格上（1/fps 秒一格），播放時節奏平均、不會忽快忽慢
+  const fd = 1e6 / info.fps, base = R.slotBase === null ? vids[0].rt : R.slotBase;
+  const slotOf = (c) => Math.round((c.rt - base) / fd);
+  const s0 = slotOf(vids[0]);
   let prev = -1;
   for (let i = 0; i < vids.length; i++) {
-    const c = vids[i], n = vids[i + 1];
-    let ts = Math.round(c.rt - v0);
+    const c = vids[i];
+    let ts = Math.round((slotOf(c) - s0) * fd);
     if (ts <= prev) ts = prev + 1;
     prev = ts;
-    mux.addVideoChunkRaw(c.data, c.key ? 'key' : 'delta', ts, n ? Math.max(1, Math.round(n.rt - c.rt)) : fd, i === 0 ? { decoderConfig: vdesc } : undefined);
+    mux.addVideoChunkRaw(c.data, c.key ? 'key' : 'delta', ts, Math.round(fd), i === 0 ? { decoderConfig: vdesc } : undefined);
   }
   if (hasAudio) {
     const a0 = auds[0].rt;
@@ -929,7 +956,7 @@ function buildMp4(startS, endS) {
     }
   }
   mux.finalize();
-  return { blob: new Blob([mux.target.buffer], { type: 'video/mp4' }), dur: (vids[vids.length - 1].rt - v0 + fd) / 1e6, hasAudio };
+  return { blob: new Blob([mux.target.buffer], { type: 'video/mp4' }), dur: (slotOf(vids[vids.length - 1]) - s0 + 1) * fd / 1e6, hasAudio };
 }
 
 function finalize(p) {
@@ -1162,11 +1189,33 @@ function updateLive() {
   }
   $('#tapeHint').textContent = `按下後再錄 ${cfg.post} 秒`;
   const vi = R.vinfo;
-  $('#sRes').textContent = vi ? `${vi.width}×${vi.height}・${fpsNow} fps` : '準備中…';
-  $('#sCodec').textContent = vi ? `${vi.label} ${vi.hw ? '顯卡' : '軟體'}${R.ainfo ? '＋' + R.ainfo.label : R.hasAudio ? '' : '・無聲'}` : '—';
+  $('#sRes').textContent = vi ? `${vi.width}×${vi.height}・${fpsNow}/${vi.fps} fps` : '準備中…';
+  $('#sCodec').textContent = vi ? `${vi.label} ${vi.hw ? '顯卡' : '軟體'}・${Math.round(vi.bitrate / 1e6)} Mbps${R.ainfo ? '＋' + R.ainfo.label : R.hasAudio ? '' : '・無聲'}` : '—';
   $('#sMem').textContent = fmtMB(R.bytes);
-  $('#sDrop').textContent = R.frames ? `${R.dropped}（${(R.dropped / R.frames * 100).toFixed(1)}%）` : '0';
+  const tot = R.encoded + R.dropped;
+  $('#sDrop').textContent = tot ? `${R.dropped}（${(R.dropped / tot * 100).toFixed(1)}%）` : '0';
+  renderHint();
 }
+// 狀態提示：畫面被縮小、實際幀率不夠、掉幀偏多、沒用到顯卡
+function renderHint() {
+  const el = $('#hint'), vi = R.vinfo, msgs = [];
+  if (R.on && vi) {
+    if (R.srcH && R.srcH > vi.height + 8) msgs.push(`來源畫面是 ${R.srcW}×${R.srcH}，目前縮小成 ${vi.width}×${vi.height} 錄，會比較糊。想要更清楚：停止後把解析度改成「原始」。`);
+    if ((performance.now() - R.startedAt) > 8000 && vi.fps >= 90 && fpsNow > 0 && fpsNow < vi.fps * 0.8) msgs.push(`設定 ${vi.fps} fps，但實際只錄到約 ${fpsNow} fps，Chrome 的螢幕擷取或電腦跟不上。這種情況選 60 就好，檔案也比較小。`);
+    const tot = R.encoded + R.dropped;
+    if (tot > 300 && R.dropped / tot > 0.02) msgs.push('掉幀偏多：電腦忙不過來，影片可能會卡。可以把幀率或解析度調低，或把畫質改成「標準」。');
+    if (!vi.hw) msgs.push('目前用 CPU 編碼（沒用到顯卡），比較吃效能；遊戲變卡就把解析度或幀率調低。');
+  }
+  el.hidden = !msgs.length;
+  el.replaceChildren(...msgs.map((m) => { const d = document.createElement('div'); d.textContent = m; return d; }));
+}
+// 錄影時預覽只顯示 8 秒（確認錄到哪個畫面），之後暫停，省下一直重畫的效能
+let previewTimer = 0;
+function schedulePreviewPause() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => { if (R.on) { $('#preview').pause(); $('#previewPaused').hidden = false; } }, 8000);
+}
+$('#previewPaused').addEventListener('click', () => { $('#preview').play().catch(() => {}); $('#previewPaused').hidden = true; schedulePreviewPause(); });
 setInterval(() => {
   const t = performance.now();
   if (t - fpsMark.t >= 1000) { fpsNow = Math.max(0, Math.round((R.encoded - fpsMark.n) * 1000 / (t - fpsMark.t))); fpsMark = { t, n: R.encoded }; }
@@ -1343,7 +1392,7 @@ function demoStream() {
     requestAnimationFrame(draw);
   };
   draw();
-  const vt = cv.captureStream(60).getVideoTracks()[0];
+  const vt = cv.captureStream(cfg.fps).getVideoTracks()[0];
   const ac = new AudioContext({ sampleRate: 48000 });
   const o = ac.createOscillator(), g = ac.createGain(), d = ac.createMediaStreamDestination();
   o.frequency.value = 330; g.gain.value = 0.03;
