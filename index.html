@@ -336,7 +336,8 @@ dialog::backdrop{background:rgba(5,4,7,.84);-webkit-backdrop-filter:blur(4px);ba
         <dt>錄出來是黑畫面？</dt><dd>把遊戲改成「無邊框視窗」或「視窗化全螢幕」。獨佔全螢幕有時錄不到。</dd>
         <dt>沒有聲音？</dt><dd>分享時要選「整個畫面」並勾選「同時分享系統音訊」。只分享單一視窗時，有些版本的 Chrome 不提供聲音。</dd>
         <dt>遊戲變卡？</dt><dd>把解析度改 720p、幀率改 60 或 30、畫質改標準。「編碼」顯示「軟體」代表沒用到顯卡，會比較吃 CPU。</dd>
-        <dt>影片有點糊、不順？</dt><dd>畫質選「高」或「極高」；畫面下方提示說來源畫面被縮小時，把解析度改成「原始」。不順的話看「掉幀」，偏高就把幀率或解析度調低。90、120 fps 要看 Chrome 和電腦跟不跟得上，「畫面」那格會顯示實際錄到幾 fps（例如 118/120）。</dd>
+        <dt>「編碼」顯示「軟體」（用 CPU）？</dt><dd>有些顯卡在 Chrome 只能用顯卡編到 1920×1080。設定裡的「顯卡優先」打開時，遇到更大的畫面會自動縮小改用顯卡錄，比用 CPU 順很多。如果完全沒有顯卡編碼，到 Chrome 設定 →「系統」打開「可用時使用圖形加速功能」，並更新顯示卡驅動程式。</dd>
+        <dt>影片有點糊、不順？</dt><dd>畫質選「高」或「極高」；畫面下方提示說顯卡做得到原始解析度時，可以把解析度改成「原始」。不順的話看「掉幀」，偏高就把幀率或解析度調低。90、120 fps 要看 Chrome 和電腦跟不跟得上，「畫面」那格會顯示實際錄到幾 fps（例如 118/120）。</dd>
         <dt>自動偵測亂剪，或都不剪？</dt><dd>調整靈敏度。它看的是「聲音突然比平常大很多」，像你大叫、爆炸、團戰；聲音條上的白線就是觸發門檻。</dd>
         <dt>在遊戲裡按 2 沒反應？</dt><dd>先在遊戲裡直接按 Ctrl+2。<b>有剪到</b>：問題在小工具，確認它是用系統管理員權限執行（滑鼠移到 H 圖示上會顯示），以及 H 圖示上顯示的程式名稱有在小工具的清單裡。<b>也沒剪到</b>：確認這個網頁是「回溯錄影中」、右上角「快捷鍵擴充」是綠燈，以及 chrome://extensions/shortcuts 的快捷鍵是 Ctrl+2、範圍是「通用」。雙螢幕不影響快捷鍵。</dd>
         <dt>手機遊戲可以嗎？</dt><dd>網頁沒辦法錄手機畫面。手機請用系統內建的螢幕錄影，或把手機畫面投到電腦上再用這個錄。</dd>
@@ -381,8 +382,9 @@ const TOGGLES = [
   { key: 'mic', label: '錄麥克風', desc: '把你的聲音也錄進去，建議戴耳機。', live: false },
   { key: 'beep', label: '提示音', desc: '剪下時「嗶」一聲，玩遊戲時也知道有剪到。', live: true },
   { key: 'snap', label: '存截圖', desc: '另外存一張按下那一瞬間的 PNG 截圖。關掉就只存影片。', live: true },
+  { key: 'gpu', label: '顯卡優先', desc: '顯卡編不了的解析度會自動縮小，用顯卡錄比較不會拖慢遊戲。關掉的話，選「原始」可能會改用 CPU 錄完整解析度。', live: false },
 ];
-const DEF = { pre: 30, post: 5, res: '1080', fps: 60, q: 'high', mic: false, auto: false, beep: true, snap: false, sens: 5, key: 'Digit2' };
+const DEF = { pre: 30, post: 5, res: '1080', fps: 60, q: 'high', mic: false, auto: false, beep: true, snap: false, gpu: true, sens: 5, key: 'Digit2' };
 const cfg = Object.assign({}, DEF);
 try {
   const saved = JSON.parse(localStorage.getItem('hypeclip:v1') || '{}') || {};
@@ -450,6 +452,7 @@ function resetR() {
     v: [], a: [], bytes: 0, lastFrameS: null, lastVChunkS: null,
     frames: 0, encoded: 0, dropped: 0, errs: 0, pending: [], snapWait: [], lastResizeToast: 0,
     slotBase: null, lastSlot: -1, srcW: 0, srcH: 0, startedAt: 0,
+    vtrack: null, scaleTried: false, awaitSize: null, hwMax: null, hwSrcOk: null, hwErr: false,
   });
 }
 resetR();
@@ -507,8 +510,10 @@ async function begin(stream, mic) {
   resetR(); resetM();
   const gen = ++R.gen;
   R.stream = stream; R.mic = mic;
+  R.hwBroken = false;
   const vt = stream.getVideoTracks()[0];
   if (!vt) throw new Error('沒有拿到畫面');
+  R.vtrack = vt;
   try { vt.contentHint = 'motion'; } catch (e) {}
   vt.addEventListener('ended', () => { if (R.gen === gen && R.on) stop('ended'); });
 
@@ -603,6 +608,11 @@ function onFrame(f) {
   const vr = f.visibleRect || { x: 0, y: 0, width: f.displayWidth, height: f.displayHeight };
   const w = vr.width & ~1, h = vr.height & ~1;
   if (w < 16 || h < 16) { f.close(); return; }
+  if (R.awaitSize) {
+    if (w <= R.awaitSize.w && h <= R.awaitSize.h) R.awaitSize = null; // 縮小後的畫面到了
+    else if (performance.now() < R.awaitSize.until) { f.close(); return; } // 還是舊尺寸，先丟掉
+    else R.awaitSize = null; // 等太久，Chrome 沒有縮小 → 照原尺寸處理
+  }
   if (!R.venc || R.vinfo.width !== w || R.vinfo.height !== h) {
     f.close();
     if (!R.vBusy) setupVideo(w, h);
@@ -638,27 +648,21 @@ function calcBitrate(w, h, fps) {
   const eff = fps <= 30 ? 40 : fps <= 60 ? fps : 60 + (fps - 60) * 0.6;
   return Math.round(Math.min(100e6, Math.max(3e6, w * h * eff * bpp)));
 }
-async function pickVideoConfig(w, h) {
-  // 設定的幀率編不動（例如 4K 120）就依序退到 60、30
-  for (const fps of [...new Set([cfg.fps, 60, 30])].filter((x) => x <= cfg.fps)) {
-    const pick = await pickForFps(w, h, fps);
-    if (pick) return pick;
-  }
+const fpsCandidates = () => [...new Set([cfg.fps, 60, 30])].filter((x) => x <= cfg.fps);
+// 先在所有幀率都試顯卡（H.264），顯卡不行才用 CPU；hwOnly 時只試顯卡
+async function pickVideoConfig(w, h, hwOnly) {
+  if (!R.hwBroken) for (const fps of fpsCandidates()) { const p = await pickForFps(w, h, fps, 'hw'); if (p) return p; }
+  if (hwOnly) return null;
+  for (const fps of fpsCandidates()) { const p = await pickForFps(w, h, fps, 'sw'); if (p) return p; }
   return null;
 }
-async function pickForFps(w, h, fps) {
+async function pickForFps(w, h, fps, mode) {
   const bitrate = calcBitrate(w, h, fps), L = avcLevel(w, h, fps), px = w * h * fps;
   const vp9L = px <= 2.1e6 * 30 ? '40' : px <= 2.1e6 * 60 ? '41' : px <= 8.9e6 * 30 ? '50' : px <= 8.9e6 * 60 ? '51' : '52';
   const avc = ['6400', '4D40', '42E0'].map((p) => ({ codec: `avc1.${p}${L}`, mux: 'avc', label: 'H.264', avc: true }));
   const vp9 = { codec: `vp09.00.${vp9L}.08`, mux: 'vp9', label: 'VP9' };
   const av1 = { codec: `av01.0.${px <= 2.1e6 * 60 ? '09' : '13'}M.08`, mux: 'av1', label: 'AV1' };
-  const hw = !R.hwBroken;
-  const list = [
-    ...(hw ? avc.map((c) => [c, 'prefer-hardware']) : []),
-    ...avc.map((c) => [c, 'no-preference']),
-    ...(hw ? [[vp9, 'prefer-hardware']] : []),
-    [vp9, 'no-preference'], [av1, 'no-preference'],
-  ];
+  const list = mode === 'hw' ? avc.map((c) => [c, 'prefer-hardware']) : [...avc, vp9, av1].map((c) => [c, 'no-preference']);
   for (const [c, acc] of list) {
     const config = { codec: c.codec, width: w, height: h, bitrate, framerate: fps, latencyMode: 'realtime', hardwareAcceleration: acc };
     if (c.avc) config.avc = { format: 'avc' };
@@ -666,6 +670,16 @@ async function pickForFps(w, h, fps) {
       const s = await VideoEncoder.isConfigSupported(config);
       if (s && s.supported) return { config, mux: c.mux, label: c.label, hw: acc === 'prefer-hardware', fps };
     } catch (e) {}
+  }
+  return null;
+}
+// 顯卡編不了原尺寸時，找顯卡做得到的最大尺寸（維持比例）
+async function findHwSize(w, h) {
+  for (const [bw, bh] of [[3840, 2160], [2560, 1440], [1920, 1080], [1600, 900], [1280, 720]]) {
+    const k = Math.min(1, bw / w, bh / h);
+    const W = Math.floor(w * k / 2) * 2, H = Math.floor(h * k / 2) * 2;
+    if (W >= w && H >= h) continue;
+    for (const fps of fpsCandidates()) if (await pickForFps(W, H, fps, 'hw')) return { w: W, h: H };
   }
   return null;
 }
@@ -684,7 +698,27 @@ async function setupVideo(w, h) {
       clearBuffers();
       if (performance.now() - R.lastResizeToast > 5000) { R.lastResizeToast = performance.now(); toast('畫面大小變了，緩衝重新開始', 'warn'); }
     }
-    const pick = await pickVideoConfig(w, h);
+    let pick = null;
+    if (cfg.gpu && !R.hwBroken) {
+      pick = await pickVideoConfig(w, h, true);
+      if (gen !== R.gen) return;
+      if (!pick && !R.scaleTried && R.vtrack) {
+        // 顯卡編不了這個解析度：請 Chrome 直接把擷取畫面縮小到顯卡做得到的大小（不用重新選畫面）
+        R.scaleTried = true;
+        const fit = await findHwSize(w, h);
+        if (gen !== R.gen) return;
+        if (fit) {
+          try {
+            await R.vtrack.applyConstraints({ width: { max: fit.w }, height: { max: fit.h }, frameRate: { ideal: cfg.fps, max: cfg.fps } });
+            R.hwMax = fit;
+            R.awaitSize = { w: fit.w, h: fit.h, until: performance.now() + 2500 };
+            toast(`這張顯卡在 Chrome 最多能編到 ${fit.w}×${fit.h}，已自動縮小改用顯卡錄`, 'info');
+            return;
+          } catch (e) { console.warn('applyConstraints', e); }
+        }
+      }
+    }
+    if (!pick) pick = await pickVideoConfig(w, h, false);
     if (gen !== R.gen) return;
     if (!pick) { toast(`這個瀏覽器沒辦法編碼 ${w}×${h} 的畫面，已停止`, 'err'); stop(); return; }
     const enc = new VideoEncoder({ output: (c, m) => onVChunk(c, m, gen), error: (e) => onVErr(e, gen) });
@@ -692,6 +726,7 @@ async function setupVideo(w, h) {
     R.venc = enc;
     R.vinfo = { width: w, height: h, mux: pick.mux, label: pick.label, hw: pick.hw, fps: pick.fps, bitrate: pick.config.bitrate };
     R.slotBase = null; R.lastSlot = -1;
+    if (pick.hw && R.srcW && (R.srcW > w || R.srcH > h) && R.hwSrcOk === null) pickForFps(R.srcW & ~1, R.srcH & ~1, pick.fps, 'hw').then((p) => { if (gen === R.gen) R.hwSrcOk = !!p; });
     if (pick.fps < cfg.fps) toast(`這台電腦編不動 ${w}×${h}・${cfg.fps} fps，改用 ${pick.fps} fps`, 'warn');
     R.vdesc = null;
     R.forceKey = true;
@@ -721,7 +756,7 @@ function onVChunk(c, m, gen) {
 function onVErr(e, gen) {
   if (gen !== R.gen) return;
   console.warn('video encoder error', e);
-  if (R.vinfo && R.vinfo.hw) R.hwBroken = true;
+  if (R.vinfo && R.vinfo.hw) { R.hwBroken = true; R.hwErr = true; }
   R.venc = null;
   R.errs++;
   finalizeAll();
@@ -1200,11 +1235,21 @@ function updateLive() {
 function renderHint() {
   const el = $('#hint'), vi = R.vinfo, msgs = [];
   if (R.on && vi) {
-    if (R.srcH && R.srcH > vi.height + 8) msgs.push(`來源畫面是 ${R.srcW}×${R.srcH}，目前縮小成 ${vi.width}×${vi.height} 錄，會比較糊。想要更清楚：停止後把解析度改成「原始」。`);
+    if (R.srcH && R.srcH > vi.height + 8 && vi.hw) {
+      if (R.hwMax || R.hwSrcOk === false) {
+        const cap = R.hwMax ? `最多能編到 ${R.hwMax.w}×${R.hwMax.h}` : `編不了 ${R.srcW}×${R.srcH}`;
+        msgs.push(`來源畫面是 ${R.srcW}×${R.srcH}；這張顯卡在 Chrome ${cap}，所以用 ${vi.width}×${vi.height} 錄。這已經是用顯卡能錄的最清楚設定。`);
+      } else if (R.hwSrcOk) msgs.push(`來源畫面是 ${R.srcW}×${R.srcH}，目前縮小成 ${vi.width}×${vi.height} 錄。顯卡做得到原始解析度，想要更清楚：停止後把解析度改成「原始」。`);
+    }
     if ((performance.now() - R.startedAt) > 8000 && vi.fps >= 90 && fpsNow > 0 && fpsNow < vi.fps * 0.8) msgs.push(`設定 ${vi.fps} fps，但實際只錄到約 ${fpsNow} fps，Chrome 的螢幕擷取或電腦跟不上。這種情況選 60 就好，檔案也比較小。`);
     const tot = R.encoded + R.dropped;
     if (tot > 300 && R.dropped / tot > 0.02) msgs.push('掉幀偏多：電腦忙不過來，影片可能會卡。可以把幀率或解析度調低，或把畫質改成「標準」。');
-    if (!vi.hw) msgs.push('目前用 CPU 編碼（沒用到顯卡），比較吃效能；遊戲變卡就把解析度或幀率調低。');
+    if (!vi.hw) {
+      if (R.hwMax) msgs.push(`這張顯卡在 Chrome 最多能編到 ${R.hwMax.w}×${R.hwMax.h}，但 Chrome 沒有照要求縮小畫面，所以改用 CPU。把解析度改成「1080p」再重新開始，就能用顯卡錄。`);
+      else if (R.hwErr) msgs.push('顯卡編碼器剛剛出錯，這次先用 CPU 編碼（比較吃效能）。按「停止」再重新開始，會再試一次顯卡。');
+      else if (!cfg.gpu) msgs.push('「顯卡優先」是關的，所以目前用 CPU 編碼，比較吃效能。');
+      else msgs.push('目前用 CPU 編碼：Chrome 沒有可用的顯卡編碼。到 Chrome 設定 →「系統」打開「可用時使用圖形加速功能」、更新顯示卡驅動程式，再重新開始錄影。');
+    }
   }
   el.hidden = !msgs.length;
   el.replaceChildren(...msgs.map((m) => { const d = document.createElement('div'); d.textContent = m; return d; }));
@@ -1375,7 +1420,7 @@ window.addEventListener('message', (e) => {
 /* ---------------- 測試用示範畫面（網址加 #demo） ---------------- */
 function demoStream() {
   const cv = document.createElement('canvas');
-  cv.width = 1280; cv.height = 720;
+  [cv.width, cv.height] = window.__demoSize || [1280, 720];
   const x = cv.getContext('2d'), t0 = performance.now();
   let alive = true, flashUntil = 0;
   const draw = () => {
